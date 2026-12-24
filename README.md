@@ -4,11 +4,67 @@
 
 # grok-zero
 
-A monochrome multi-agent grid for Grok Bot. One mission goes in, LEAD picks a lane, and up to five seats pass typed handoffs until a proof gate closes the work.
+**STOP PAYING $200/MO FOR GROK ULTRA**
 
-No dependencies. Python 3.9+. Runs offline. Add `XAI_API_KEY` only if you want a real Grok plan attached.
+The $0 Grok Ultra stack: 5 legit ways to run Grok for free, 6 Grok Ultra mode prompts, and a 5 agent monochrome terminal grid. One open source repo, pure Python, zero dependencies, MIT.
 
-## The grid
+Site: https://grok-zero.space.fast/
+
+## Quickstart
+
+```bash
+git clone https://github.com/Gipppp121/grok-zero.git
+cd grok-zero
+python3 -m grok_zero free      # the $0 free Grok access stack
+python3 -m grok_zero ultra     # the 6 Grok Ultra modes
+python3 -m grok_zero run       # the 5 agent live terminal grid
+```
+
+Or install the command:
+
+```bash
+pip install .
+grok-zero free
+grok-zero ultra deepsearch
+grok-zero run "fix the failing login test in the api repo"
+```
+
+## $0 free Grok access stack
+
+`grok-zero free` prints the legit ways to use Grok without paying:
+
+| # | Way | What you get |
+| --- | --- | --- |
+| 01 | Grok Free on grok.com, the apps and X | limited chat, web and X search, voice, limited images |
+| 02 | Grok Build on the Free plan | limited coding agent requests |
+| 03 | xAI Console starter credits | promotional API credits when a promotion is running |
+| 04 | OpenRouter free endpoints | open models as `:free` variants, for drafts and tests |
+| 05 | Local open weights | Grok 1 and Grok 2 weights on Hugging Face, or smaller open models offline |
+
+Free offers change often. Check each provider's own page. No resold accounts, no shared logins.
+
+## 6 Grok Ultra modes
+
+Each mode is a system prompt in `modes/`. Print one with `grok-zero ultra <mode>` and paste it into Grok as your first message, into Custom Instructions, or send it as the system message in an xAI API call.
+
+| Mode | Command | What it changes |
+| --- | --- | --- |
+| GROK ULTRA | `grok-zero ultra ultra` | answer first, specific, no filler |
+| RAW ANALYST | `grok-zero ultra raw-analyst` | verdict first, argues back, gives odds |
+| DEEPSEARCH | `grok-zero ultra deepsearch` | researches first, every claim with a source |
+| CODE ARCHITECT | `grok-zero ultra architect` | smallest design that works, done means proven |
+| QUANT DESK | `grok-zero ultra quant` | estimates with ranges, formula and sensitivity |
+| X THREAD ENGINE | `grok-zero ultra x-engine` | hooks, threads and posts worth saving |
+
+`grok-zero ultra --all` prints all 6. Pipe one straight to your clipboard or a file:
+
+```bash
+grok-zero ultra architect > architect.txt
+```
+
+These prompts change how Grok answers. They do not unlock paid plans or change Grok's rules.
+
+## The 5 agent grid
 
 ```
                          mission
@@ -51,24 +107,12 @@ No dependencies. Python 3.9+. Runs offline. Add `XAI_API_KEY` only if you want a
 | WRITE | LEAD SCOUT MAKER JUDGE CLERK |
 | OPS | LEAD SCOUT CLERK |
 
-## Quickstart
-
-```bash
-git clone https://github.com/Gipppp121/grok-zero.git
-cd grok-zero
-python3 -m grok_zero run
-```
-
-Or install the command:
-
-```bash
-pip install .
-grok-zero run "fix the failing login test in the api repo"
-```
-
 ## Commands
 
 ```
+grok-zero free                 the legit $0 free Grok access stack
+grok-zero ultra [mode]         list the 6 Grok Ultra modes or print one prompt
+grok-zero ultra --all          print all 6 mode prompts
 grok-zero run [mission]        live terminal grid, boot animation included
 grok-zero run --frame 8        print one frame and exit
 grok-zero run --speed 2        twice as fast
@@ -90,6 +134,8 @@ The key is read from the environment only. It is never printed or written to dis
 
 ## What is real here
 
+- The free stack lists official free tiers and public resources. Limits are set by each provider.
+- The 6 modes are plain text prompts. You can read every line before you use it.
 - The router, lanes, seat states, timeline and terminal renderer are real code with tests.
 - The grid timeline is a deterministic simulation of the grid, so a screen recording looks the same on every take.
 - The optional `--live` plan is a real call to the xAI API.
@@ -111,7 +157,8 @@ grok_zero/
   swarm.py      mission timeline and seat states
   tui.py        black and white terminal grid
   xai.py        optional xAI API client
-  cli.py        command line
+  cli.py        command line, including free and ultra
+modes/          6 Grok Ultra mode prompts
 skills/         LEAD SCOUT MAKER JUDGE CLERK
 tests/          unit tests
 scripts/        check.sh, make_banner.py

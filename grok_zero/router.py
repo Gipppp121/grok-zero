@@ -38,13 +38,13 @@ class Route:
     scores: dict[str, int] = field(default_factory=dict)
 
 
-def _tokens(text: str) -> list[str]:
+def _words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
 def route(mission: str) -> Route:
     mission = (mission or "").strip()
-    words = set(_tokens(mission))
+    words = set(_words(mission))
     scores: dict[str, int] = {}
     for lane, spec in LANES.items():
         score = 0

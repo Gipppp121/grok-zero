@@ -148,5 +148,67 @@ class RepoHygieneTests(unittest.TestCase):
                     self.assertIsNone(EMOJI.search(text), p)
 
 
+class FreeAndUltraTests(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, "-m", "grok_zero", *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
+
+    def test_free_prints_stack(self):
+        p = self.run_cli("free")
+        self.assertEqual(p.returncode, 0)
+        for s in ("FREE GROK ACCESS STACK", "grok.com", "console.x.ai", "openrouter.ai", "huggingface.co/xai-org/grok-2"):
+            self.assertIn(s, p.stdout)
+
+    def test_ultra_lists_six_modes(self):
+        p = self.run_cli("ultra")
+        self.assertEqual(p.returncode, 0)
+        for s in ("GROK ULTRA", "RAW ANALYST", "DEEPSEARCH", "CODE ARCHITECT", "QUANT DESK", "X THREAD ENGINE"):
+            self.assertIn(s, p.stdout)
+
+    def test_ultra_prints_each_mode(self):
+        titles = {"ultra": "# GROK ULTRA", "raw-analyst": "# RAW ANALYST", "deepsearch": "# DEEPSEARCH",
+                  "architect": "# CODE ARCHITECT", "quant": "# QUANT DESK", "x-engine": "# X THREAD ENGINE"}
+        for key, title in titles.items():
+            p = self.run_cli("ultra", key)
+            self.assertEqual(p.returncode, 0, key)
+            self.assertEqual(p.stdout.splitlines()[0], title)
+            self.assertEqual(p.stdout, (ROOT / "modes" / f"{key}.md").read_text())
+
+    def test_ultra_aliases(self):
+        self.assertEqual(self.run_cli("ultra", "raw_analyst").stdout.splitlines()[0], "# RAW ANALYST")
+        self.assertEqual(self.run_cli("ultra", "X Engine").stdout.splitlines()[0], "# X THREAD ENGINE")
+        self.assertEqual(self.run_cli("ultra", "code-architect").stdout.splitlines()[0], "# CODE ARCHITECT")
+
+    def test_ultra_unknown_mode_fails_cleanly(self):
+        p = self.run_cli("ultra", "nope")
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("no mode named nope", p.stderr)
+
+    def test_ultra_all(self):
+        p = self.run_cli("ultra", "--all")
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(sum(1 for l in p.stdout.splitlines() if l.startswith("# ")), 6)
+
+    def test_six_mode_files_exist_and_are_substantial(self):
+        files = sorted(f.name for f in (ROOT / "modes").glob("*.md"))
+        self.assertEqual(files, ["architect.md", "deepsearch.md", "quant.md", "raw-analyst.md", "ultra.md", "x-engine.md"])
+        for f in (ROOT / "modes").glob("*.md"):
+            self.assertGreater(len(f.read_text()), 800, f)
+
+    def test_help_lists_free_and_ultra(self):
+        p = self.run_cli("--help")
+        self.assertIn("free", p.stdout)
+        self.assertIn("ultra", p.stdout)
+
+
+class NoBannedWordsTests(unittest.TestCase):
+    def test_no_banned_words(self):
+        banned = ["de" + "mo", "cry" + "pto", "bit" + "coin", "air" + "drop"]
+        for p in ROOT.rglob("*"):
+            if p.is_file() and ".git" not in p.parts and p.suffix in (".md", ".py", ".toml", ".sh"):
+                text = p.read_text(errors="ignore").lower()
+                for b in banned:
+                    self.assertNotIn(b, text, (p, b))
+
+
 if __name__ == "__main__":
     unittest.main()
