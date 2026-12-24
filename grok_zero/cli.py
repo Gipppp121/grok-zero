@@ -21,6 +21,108 @@ def _skills_dir() -> Path:
             return p
     return ROOT / "skills"
 
+MODES = [
+    ("ultra", "GROK ULTRA", "answer first, specific, no filler"),
+    ("raw-analyst", "RAW ANALYST", "verdict first, argues back, gives odds"),
+    ("deepsearch", "DEEPSEARCH", "researches first, every claim with a source"),
+    ("architect", "CODE ARCHITECT", "smallest design that works, done means proven"),
+    ("quant", "QUANT DESK", "estimates with ranges, formula and sensitivity"),
+    ("x-engine", "X THREAD ENGINE", "hooks, threads and posts worth saving"),
+]
+
+FREE_STACK = """GROK-ZERO / FREE GROK ACCESS STACK ($0)
+Legit ways only. No resold accounts, no shared logins, no cracked keys.
+Free offers change often, so check each provider's own page before you rely on it.
+
+01  GROK FREE ON GROK.COM, THE APPS AND X
+    The $0 Free plan covers limited chat, web and X search, voice and limited
+    image generation. Grok publishes no fixed message count for it.
+    -> https://grok.com
+
+02  GROK BUILD ON THE FREE PLAN
+    The coding agent (formerly Cursor) has limited agent and chat requests
+    on the $0 plan. An xAI API key can be used in the terminal agent instead.
+    -> https://x.ai/build
+
+03  XAI CONSOLE STARTER CREDITS
+    New console.x.ai accounts sometimes get promotional API credits. The amount
+    and expiry vary by promotion, so check the Credits section of your dashboard.
+    -> https://console.x.ai
+
+04  OPENROUTER FREE ENDPOINTS
+    OpenRouter serves a set of open models as :free variants with daily limits.
+    Use them for drafts and tests, then send the final pass to Grok.
+    List the current :free models:
+    curl -s https://openrouter.ai/api/v1/models | python3 -c "import json,sys;[print(m['id']) for m in json.load(sys.stdin)['data'] if m['id'].endswith(':free')]"
+
+05  LOCAL OPEN WEIGHTS
+    xAI released the weights of Grok 1 and Grok 2 on Hugging Face. They are
+    large (Grok 2 is about 500 GB and wants 8 GPUs), so for a laptop use a
+    smaller open model through llama.cpp or Ollama, fully offline.
+    -> https://huggingface.co/xai-org/grok-1
+    -> https://huggingface.co/xai-org/grok-2
+
+Then make every free answer sharper:
+    grok-zero ultra            list the 6 Grok Ultra modes
+    grok-zero ultra <mode>     print one mode prompt, ready to paste
+"""
+
+
+def _modes_dir() -> Path:
+    for p in (ROOT / "modes", Path(__file__).resolve().parent / "modes"):
+        if p.is_dir():
+            return p
+    return ROOT / "modes"
+
+
+def _mode_key(name: str) -> str:
+    key = name.strip().lower().replace("_", "-").replace(" ", "-")
+    aliases = {
+        "grok-ultra": "ultra",
+        "raw": "raw-analyst",
+        "analyst": "raw-analyst",
+        "deep": "deepsearch",
+        "deep-search": "deepsearch",
+        "code-architect": "architect",
+        "code": "architect",
+        "quant-desk": "quant",
+        "x": "x-engine",
+        "x-thread-engine": "x-engine",
+        "thread": "x-engine",
+    }
+    return aliases.get(key, key)
+
+
+def cmd_free(args) -> int:
+    print(FREE_STACK, end="")
+    return 0
+
+
+def cmd_ultra(args) -> int:
+    d = _modes_dir()
+    if args.mode:
+        key = _mode_key(args.mode)
+        f = d / f"{key}.md"
+        if key in {m[0] for m in MODES} and f.is_file():
+            print(f.read_text(), end="")
+            return 0
+        print(f"no mode named {args.mode}. modes: " + " ".join(m[0] for m in MODES), file=sys.stderr)
+        return 1
+    if args.all:
+        for i, (key, title, _) in enumerate(MODES):
+            if i:
+                print("\n" + "-" * 60 + "\n")
+            print((d / f"{key}.md").read_text(), end="")
+        return 0
+    print("GROK-ZERO / 6 GROK ULTRA MODES")
+    print()
+    for i, (key, title, desc) in enumerate(MODES, 1):
+        print(f"0{i}  {key:<12} {title:<16} {desc}")
+    print()
+    print("grok-zero ultra <mode>   print one prompt, paste it into Grok or send it as the system message")
+    print("grok-zero ultra --all    print all 6 prompts")
+    return 0
+
 
 def cmd_route(args) -> int:
     r = route(args.mission)
@@ -119,6 +221,14 @@ def main(argv: list[str] | None = None) -> int:
 
     l = sub.add_parser("lanes", help="list lanes and their seats")
     l.set_defaults(fn=cmd_lanes)
+
+    fr = sub.add_parser("free", help="print the legit $0 free Grok access stack")
+    fr.set_defaults(fn=cmd_free)
+
+    u = sub.add_parser("ultra", help="list the 6 Grok Ultra modes or print one prompt")
+    u.add_argument("mode", nargs="?", help="ultra, raw-analyst, deepsearch, architect, quant, x-engine")
+    u.add_argument("--all", action="store_true", help="print all 6 mode prompts")
+    u.set_defaults(fn=cmd_ultra)
 
     argv = sys.argv[1:] if argv is None else list(argv)
     if not argv:
