@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "grok-zero"
+version = "0.1.0"
+description = "Monochrome multi-agent grid for Grok Bot. Five seats, four lanes, proof gates."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Gipppp121" }]
+dependencies = []
+
+[project.scripts]
+grok-zero = "grok_zero.cli:main"
+
+[tool.setuptools]
+packages = ["grok_zero"]
